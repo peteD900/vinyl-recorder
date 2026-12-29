@@ -1,0 +1,110 @@
+name: Test & Deploy
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: astral-sh/setup-uv@v6
+        with:
+          version: "latest"
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: uv sync --frozen --extra dev
+
+      - name: Run tests
+        run: uv run --frozen --extra dev pytest tests/ -q
+
+      - name: Notify test failure
+        if: failure() && github.event_name == 'push'
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_DEPLOY_CHAT_ID: ${{ secrets.TELEGRAM_DEPLOY_CHAT_ID }}
+        run: |
+          if [ -z "${TELEGRAM_BOT_TOKEN:-}" ] || [ -z "${TELEGRAM_DEPLOY_CHAT_ID:-}" ]; then
+            echo "Telegram notification secrets not set; skipping notification."
+            exit 0
+          fi
+          SHORT_SHA="${GITHUB_SHA::7}"
+          MSG="vinyl-recorder: tests failed on <code>${SHORT_SHA}</code>. Deploy blocked."
+          curl -sf -X POST "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage" \
+            -d chat_id="${TELEGRAM_DEPLOY_CHAT_ID}" \
+            -d text="${MSG}" \
+            -d parse_mode=HTML
+
+  deploy:
+    needs: test
+    runs-on: ubuntu-latest
+    if: >-
+      (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+      && github.ref == 'refs/heads/main'
+    steps:
+      - name: Notify deploy started
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_DEPLOY_CHAT_ID: ${{ secrets.TELEGRAM_DEPLOY_CHAT_ID }}
+        run: |
+          if [ -z "${TELEGRAM_BOT_TOKEN:-}" ] || [ -z "${TELEGRAM_DEPLOY_CHAT_ID:-}" ]; then
+            echo "Telegram notification secrets not set; skipping notification."
+            exit 0
+          fi
+          SHORT_SHA="${GITHUB_SHA::7}"
+          MSG="vinyl-recorder: deploying <code>${SHORT_SHA}</code>..."
+          curl -sf -X POST "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage" \
+            -d chat_id="${TELEGRAM_DEPLOY_CHAT_ID}" \
+            -d text="${MSG}" \
+            -d parse_mode=HTML
+
+      - name: Deploy to VPS
+        uses: appleboy/ssh-action@v1
+        with:
+          host: ${{ secrets.VPS_HOST }}
+          username: ${{ secrets.VPS_DEPLOY_USER }}
+          key: ${{ secrets.VPS_SSH_KEY }}
+          script: ~/vinyl-recorder/scripts/deploy.sh
+
+      - name: Notify deploy success
+        if: success()
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_DEPLOY_CHAT_ID: ${{ secrets.TELEGRAM_DEPLOY_CHAT_ID }}
+        run: |
+          if [ -z "${TELEGRAM_BOT_TOKEN:-}" ] || [ -z "${TELEGRAM_DEPLOY_CHAT_ID:-}" ]; then
+            echo "Telegram notification secrets not set; skipping notification."
+            exit 0
+          fi
+          SHORT_SHA="${GITHUB_SHA::7}"
+          MSG="vinyl-recorder: deploy successful. <code>${SHORT_SHA}</code> is live."
+          curl -sf -X POST "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage" \
+            -d chat_id="${TELEGRAM_DEPLOY_CHAT_ID}" \
+            -d text="${MSG}" \
+            -d parse_mode=HTML
+
+      - name: Notify deploy failure
+        if: failure()
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_DEPLOY_CHAT_ID: ${{ secrets.TELEGRAM_DEPLOY_CHAT_ID }}
+        run: |
+          if [ -z "${TELEGRAM_BOT_TOKEN:-}" ] || [ -z "${TELEGRAM_DEPLOY_CHAT_ID:-}" ]; then
+            echo "Telegram notification secrets not set; skipping notification."
+            exit 0
+          fi
+          SHORT_SHA="${GITHUB_SHA::7}"
+          MSG="vinyl-recorder: deploy FAILED for <code>${SHORT_SHA}</code>. Rollback attempted — check VPS logs."
+          curl -sf -X POST "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage" \
+            -d chat_id="${TELEGRAM_DEPLOY_CHAT_ID}" \
+            -d text="${MSG}" \
+            -d parse_mode=HTML
