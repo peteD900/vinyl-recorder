@@ -166,23 +166,22 @@ echo "==> Rebuilding and starting containers..."
 "${COMPOSE[@]}" up -d --build
 STOPPED=0
 
-echo "==> Waiting for services to become healthy..."
+echo "==> Waiting for vinyl-web to become healthy..."
 for i in $(seq 1 "$HEALTH_RETRIES"); do
     sleep "$HEALTH_WAIT"
 
     WEB_HEALTH="$(service_status "vinyl-web" "Health")"
     WEB_STATE="$(service_status "vinyl-web" "State")"
-    BOT_STATE="$(service_status "vinyl-bot" "State")"
 
-    echo "==> Check ${i}/${HEALTH_RETRIES}: vinyl-web=${WEB_HEALTH} (${WEB_STATE}), vinyl-bot=${BOT_STATE}"
+    echo "==> Check ${i}/${HEALTH_RETRIES}: vinyl-web=${WEB_HEALTH} (${WEB_STATE})"
 
-    if [ "$WEB_HEALTH" = "healthy" ] && [ "$BOT_STATE" = "running" ]; then
+    if [ "$WEB_HEALTH" = "healthy" ]; then
         echo "==> Deploy successful! ${NEW_SHA:0:7} is live."
         exit 0
     fi
 
-    if [ "$WEB_STATE" = "exited" ] || [ "$WEB_STATE" = "dead" ] || [ "$BOT_STATE" = "exited" ] || [ "$BOT_STATE" = "dead" ]; then
-        echo "==> A container has stopped. Triggering rollback."
+    if [ "$WEB_STATE" = "exited" ] || [ "$WEB_STATE" = "dead" ]; then
+        echo "==> vinyl-web has stopped. Triggering rollback."
         break
     fi
 done

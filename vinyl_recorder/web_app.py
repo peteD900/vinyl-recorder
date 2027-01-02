@@ -1,39 +1,36 @@
 """
 Web app to display and manage Katie's vinyl collection.
-Includes public gallery and password-protected admin studio for AI identification,
-recommendations, and collection management.
+Includes public gallery and password-protected admin studio for MusicBrainz
+album search, wishlist management, and collection administration.
 """
 
+import asyncio
 from contextlib import asynccontextmanager
 from datetime import datetime
 import hashlib
 import hmac
 import json
+import re
 from typing import List, Optional
 
 from fastapi import FastAPI, HTTPException, Request, Response, status
 from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse
 from fastapi.templating import Jinja2Templates
-from pydantic import BaseModel, Field
+from pydantic import BaseModel
 
-from vinyl_recorder.album_enricher import AlbumEnricher
-from vinyl_recorder.album_recommender import AlbumRecommender
 from vinyl_recorder.config import Config, get_logger
 from vinyl_recorder.database import AlbumRepository
 from vinyl_recorder.musicbrainz import CoverArtFetcher
-from vinyl_recorder.vinyl_cover_identifier import VinylIdentifier
 
 logger = get_logger()
+
+MBID_RE = re.compile(r"^[A-Za-z0-9-]+$")
 
 
 # ==== PYDANTIC REQUEST SCHEMAS ==== #
 
 class LoginRequest(BaseModel):
     password: str
-
-
-class IdentifyRequest(BaseModel):
-    image: str  # Base64 encoded image string (data URI or raw base64)
 
 
 class AddAlbumRequest(BaseModel):
@@ -44,11 +41,6 @@ class AddAlbumRequest(BaseModel):
     tracklist: Optional[List[str]] = []
     confidence: Optional[str] = "high"
     force: Optional[bool] = False
-
-
-class RecommendRequest(BaseModel):
-    taste_distance: int = Field(default=5, ge=1, le=10)
-    n_suggestions: int = Field(default=5, ge=1, le=10)
 
 
 class ToBuyRequest(BaseModel):
@@ -109,26 +101,8 @@ def parse_tracklist(album: dict) -> list:
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    """Initialize repository and AI helper classes."""
+    """Initialize repository and MusicBrainz client."""
     app.state.repo = AlbumRepository()
-    try:
-        app.state.identifier = VinylIdentifier()
-    except Exception as e:
-        logger.warning(f"Could not initialize VinylIdentifier at startup: {e}")
-        app.state.identifier = None
-
-    try:
-        app.state.enricher = AlbumEnricher(repo=app.state.repo)
-    except Exception as e:
-        logger.warning(f"Could not initialize AlbumEnricher at startup: {e}")
-        app.state.enricher = None
-
-    try:
-        app.state.recommender = AlbumRecommender(repo=app.state.repo)
-    except Exception as e:
-        logger.warning(f"Could not initialize AlbumRecommender at startup: {e}")
-        app.state.recommender = None
-
     app.state.cover_fetcher = CoverArtFetcher()
 
     yield
@@ -232,7 +206,7 @@ async def logout(response: Response):
 
 @app.get("/admin", response_class=HTMLResponse)
 async def admin_page(request: Request):
-    """Admin studio for album photo upload, recommendations, and wishlist."""
+    """Admin studio for MusicBrainz album search and wishlist management."""
     if not is_admin(request):
         return RedirectResponse(url="/login", status_code=status.HTTP_302_FOUND)
 
@@ -250,67 +224,79 @@ async def admin_page(request: Request):
     )
 
 
-@app.post("/api/identify")
-async def identify_album(payload: IdentifyRequest, request: Request):
+@app.get("/api/musicbrainz/search")
+async def search_musicbrainz(
+    request: Request,
+    artist: str = "",
+    album: str = "",
+):
     """
-    AI Identification endpoint (Admin Only).
-    Takes a base64 album cover photo, identifies with Claude,
-    and enriches with MusicBrainz cover art and tracklist.
+    Search MusicBrainz release-groups by artist and/or album title (Admin Only).
+    Returns deduplicated album cards annotated with `is_duplicate`.
     """
     require_admin(request)
 
-    identifier = request.app.state.identifier
-    enricher = request.app.state.enricher
+    artist = artist.strip()
+    album = album.strip()
+    if not artist and not album:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Please enter an artist name or album title to search.",
+        )
+
+    cover_fetcher = request.app.state.cover_fetcher
     repo = request.app.state.repo
 
-    if not identifier:
-        identifier = VinylIdentifier()
-    if not enricher:
-        enricher = AlbumEnricher(repo=repo)
-
-    # Clean base64 string if data URI scheme was included
-    image_data = payload.image
-    if "," in image_data:
-        image_data = image_data.split(",", 1)[1]
-
     try:
-        vinyl_data = identifier.identify(image_base64=image_data)
-    except Exception as e:
-        logger.error(f"Error during AI identification: {e}")
-        raise HTTPException(status_code=500, detail=f"Identification error: {str(e)}")
-
-    if not vinyl_data.success:
-        return {
-            "success": False,
-            "message": "Could not identify album cover. Try a clearer photo or enter details manually.",
-        }
-
-    is_duplicate = repo.is_duplicate(vinyl_data.artist, vinyl_data.album_title)
-
-    # Enrich with MusicBrainz cover and LLM tracklist
-    try:
-        enrichment = enricher.fetch_enrichment(
-            artist=vinyl_data.artist,
-            album=vinyl_data.album_title,
-            album_year=vinyl_data.album_year,
+        matches = await asyncio.to_thread(
+            cover_fetcher.search_release_groups, artist=artist, album=album
         )
-        cover_image_url = enrichment.image_url
-        tracklist = enrichment.tracklist
     except Exception as e:
-        logger.warning(f"Enrichment error: {e}")
-        cover_image_url = ""
-        tracklist = []
+        logger.error(f"MusicBrainz search failed: {e}")
+        raise HTTPException(
+            status_code=status.HTTP_502_BAD_GATEWAY,
+            detail="Could not reach MusicBrainz. Please try again.",
+        )
 
-    return {
-        "success": True,
-        "artist": vinyl_data.artist or "",
-        "album_title": vinyl_data.album_title or "",
-        "album_year": vinyl_data.album_year or "",
-        "confidence": vinyl_data.confidence or "medium",
-        "cover_image_url": cover_image_url,
-        "tracklist": tracklist,
-        "is_duplicate": is_duplicate,
-    }
+    results = [
+        {
+            **item,
+            "is_duplicate": repo.is_duplicate(item["artist"], item["album_title"]),
+        }
+        for item in matches
+    ]
+    return {"success": True, "results": results}
+
+
+@app.get("/api/musicbrainz/release-group/{release_group_id}")
+async def get_musicbrainz_release_details(release_group_id: str, request: Request):
+    """
+    Fetch the tracklist (?inc=recordings) and verified front-500 cover art
+    for a selected MusicBrainz release-group (Admin Only).
+    """
+    require_admin(request)
+
+    rg_id = release_group_id.strip()
+    if not rg_id or not MBID_RE.match(rg_id):
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Invalid release-group ID.",
+        )
+
+    cover_fetcher = request.app.state.cover_fetcher
+    repo = request.app.state.repo
+
+    try:
+        details = await asyncio.to_thread(cover_fetcher.fetch_release_details, rg_id)
+    except Exception as e:
+        logger.error(f"MusicBrainz release lookup failed for {rg_id}: {e}")
+        raise HTTPException(
+            status_code=status.HTTP_502_BAD_GATEWAY,
+            detail="Could not fetch tracklist from MusicBrainz. You can still enter it manually.",
+        )
+
+    is_duplicate = repo.is_duplicate(details["artist"], details["album_title"])
+    return {"success": True, **details, "is_duplicate": is_duplicate}
 
 
 @app.post("/api/albums")
@@ -387,46 +373,6 @@ async def delete_album(album_id: int, request: Request):
     repo = request.app.state.repo
     repo.delete_album(album_id)
     return {"success": True, "message": f"Album {album_id} deleted"}
-
-
-@app.post("/api/recommend")
-async def recommend(payload: RecommendRequest, request: Request):
-    """
-    Get AI album recommendations based on existing collection (Admin Only).
-    Also fetches cover art from MusicBrainz so cards look great.
-    """
-    require_admin(request)
-    recommender = request.app.state.recommender
-    repo = request.app.state.repo
-    cover_fetcher = request.app.state.cover_fetcher
-
-    if not recommender:
-        recommender = AlbumRecommender(repo=repo)
-
-    try:
-        results = recommender.recommend_albums(
-            taste_distance=payload.taste_distance,
-            n_suggestions=payload.n_suggestions,
-        )
-    except Exception as e:
-        logger.error(f"Error during recommendation: {e}")
-        raise HTTPException(status_code=500, detail=f"Recommendation error: {str(e)}")
-
-    output_albums = []
-    for album in results.albums:
-        cover_url = ""
-        try:
-            cover_url = cover_fetcher.fetch_cover_url(album.artist, album.album) or ""
-        except Exception:
-            pass
-
-        output_albums.append({
-            "artist": album.artist,
-            "album": album.album,
-            "cover_url": cover_url,
-        })
-
-    return {"success": True, "albums": output_albums}
 
 
 @app.post("/api/to-buy")

@@ -25,7 +25,6 @@ docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --build
 #    - VPS_HOST
 #    - VPS_DEPLOY_USER
 #    - VPS_SSH_KEY (contents of private key vinyl_deploy)
-#    - Optional: TELEGRAM_BOT_TOKEN, TELEGRAM_DEPLOY_CHAT_ID
 #
 # Note: scripts/deploy.sh stops the containers, creates a verified SQLite backup
 # in ~/vinyl-recorder-backups/ (keeping the last 30), resets code to origin/main,
