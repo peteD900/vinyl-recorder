@@ -145,33 +145,111 @@ header {
     margin-bottom: 20px;
 }
 
-/* Upload Dropzone */
-.dropzone {
-    border: 2px dashed #cbd5e1;
-    border-radius: 16px;
-    padding: 36px 20px;
-    text-align: center;
-    background: #f8fafc;
-    cursor: pointer;
-    transition: all 0.15s ease;
+/* MusicBrainz Search Form */
+.search-form {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
     margin-bottom: 20px;
 }
-.dropzone:hover {
+.search-form input {
+    flex: 1;
+    min-width: 180px;
+    padding: 10px 14px;
+    border: 1px solid #cbd5e1;
+    border-radius: 10px;
+    font-size: 0.95rem;
+    background: white;
+}
+.search-form input:focus {
+    outline: none;
     border-color: #0f172a;
-    background: #f1f5f9;
 }
-.dropzone-icon {
-    font-size: 2.5rem;
-    margin-bottom: 12px;
-}
-.dropzone-text {
-    font-size: 1rem;
-    font-weight: 600;
-    margin-bottom: 4px;
-}
-.dropzone-sub {
-    font-size: 0.8rem;
+
+.search-results-meta {
+    font-size: 0.85rem;
     color: #64748b;
+    margin-bottom: 12px;
+    display: none;
+}
+
+/* Search Results Grid */
+.search-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    gap: 16px;
+    margin-top: 8px;
+}
+.album-result-card {
+    background: white;
+    border: 1px solid #e2e8f0;
+    border-radius: 14px;
+    overflow: hidden;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    display: flex;
+    flex-direction: column;
+    text-align: left;
+    padding: 0;
+}
+.album-result-card:hover {
+    border-color: #0f172a;
+    transform: translateY(-2px);
+    box-shadow: 0 8px 16px rgba(15, 23, 42, 0.08);
+}
+.album-result-card.selected {
+    border-color: #0f172a;
+    box-shadow: 0 0 0 2px #0f172a;
+}
+.result-cover-wrap {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 1;
+    background: #e2e8f0;
+}
+.result-cover {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+.owned-badge {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    background: #fef3c7;
+    color: #92400e;
+    border: 1px solid #f59e0b;
+    font-size: 0.7rem;
+    font-weight: 700;
+    padding: 3px 8px;
+    border-radius: 999px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.08);
+}
+.result-info {
+    padding: 12px;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+.result-artist {
+    font-weight: 700;
+    font-size: 0.85rem;
+    color: #0f172a;
+}
+.result-album {
+    font-size: 0.85rem;
+    color: #334155;
+}
+.result-meta {
+    margin-top: auto;
+    padding-top: 6px;
+    font-size: 0.75rem;
+    color: #64748b;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
 }
 
 /* Preview & Review Section */
@@ -181,7 +259,12 @@ header {
     border: 1px solid #e2e8f0;
     border-radius: 14px;
     padding: 20px;
-    margin-top: 20px;
+    margin-top: 24px;
+}
+.review-header {
+    font-size: 1rem;
+    font-weight: 700;
+    margin-bottom: 14px;
 }
 .review-grid {
     display: grid;
@@ -222,8 +305,9 @@ header {
     background: white;
 }
 .form-row textarea {
-    min-height: 80px;
+    min-height: 120px;
     font-family: inherit;
+    resize: vertical;
 }
 
 .duplicate-alert {
@@ -290,86 +374,6 @@ header {
 }
 @keyframes spin {
     to { transform: rotate(360deg); }
-}
-
-/* Recommender Form */
-.recommender-controls {
-    display: flex;
-    flex-direction: column;
-    gap: 16px;
-    margin-bottom: 24px;
-}
-.vibe-pills {
-    display: flex;
-    gap: 10px;
-    flex-wrap: wrap;
-}
-.vibe-btn {
-    padding: 10px 18px;
-    border: 1px solid #cbd5e1;
-    background: white;
-    border-radius: 999px;
-    font-size: 0.85rem;
-    font-weight: 600;
-    cursor: pointer;
-    transition: all 0.15s ease;
-}
-.vibe-btn.selected {
-    background: #0f172a;
-    color: white;
-    border-color: #0f172a;
-}
-
-/* Recommendations Grid */
-.rec-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
-    gap: 16px;
-    margin-top: 24px;
-}
-.rec-card {
-    background: white;
-    border: 1px solid #e2e8f0;
-    border-radius: 14px;
-    overflow: hidden;
-    display: flex;
-    flex-direction: column;
-}
-.rec-cover {
-    width: 100%;
-    aspect-ratio: 1;
-    object-fit: cover;
-    background: #e2e8f0;
-}
-.rec-info {
-    padding: 12px;
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-}
-.rec-artist {
-    font-weight: 700;
-    font-size: 0.85rem;
-    color: #0f172a;
-}
-.rec-album {
-    font-size: 0.85rem;
-    color: #475569;
-    margin-bottom: 10px;
-}
-.btn-wishlist {
-    width: 100%;
-    padding: 6px;
-    background: #f1f5f9;
-    border: 1px solid #cbd5e1;
-    border-radius: 6px;
-    font-size: 0.75rem;
-    font-weight: 600;
-    cursor: pointer;
-}
-.btn-wishlist:hover {
-    background: #e2e8f0;
 }
 
 /* Wishlist Table */
@@ -449,39 +453,38 @@ header {
 
     <!-- Navigation Tabs -->
     <div class="tabs">
-        <button class="tab-btn active" onclick="switchTab('upload')">📸 Add Album</button>
-        <button class="tab-btn" onclick="switchTab('recommend')">✨ Recommender</button>
-        <button class="tab-btn" onclick="switchTab('wishlist')">📝 Wishlist</button>
+        <button class="tab-btn active" onclick="switchTab('search', this)">🔍 Add Album</button>
+        <button class="tab-btn" onclick="switchTab('wishlist', this)">📝 Wishlist</button>
     </div>
 
-    <!-- ==================== TAB 1: ADD ALBUM ==================== -->
-    <div class="tab-panel active" id="tab-upload">
+    <!-- ==================== TAB 1: ADD ALBUM (MUSICBRAINZ SEARCH) ==================== -->
+    <div class="tab-panel active" id="tab-search">
         <div class="panel-card">
-            <div class="panel-title">Add Album via Photo</div>
-            <div class="panel-desc">Take a photo of a vinyl sleeve or upload an image. Claude will identify the artist and album, then auto-fetch high-res cover art and tracklist.</div>
+            <div class="panel-title">Add Album via MusicBrainz</div>
+            <div class="panel-desc">Search by artist and optional album title to find deduplicated releases, then click a result to load its tracklist and cover art for review.</div>
 
-            <!-- Upload Zone -->
-            <input type="file" id="cameraInput" accept="image/*" capture="environment" style="display:none;" onchange="handleFile(this.files[0])">
-            <input type="file" id="fileInput" accept="image/*" style="display:none;" onchange="handleFile(this.files[0])">
-
-            <div class="dropzone" onclick="openFilePicker()">
-                <div class="dropzone-icon">📷</div>
-                <div class="dropzone-text">Tap to take photo or choose image</div>
-                <div class="dropzone-sub">Supports iPhone / Android camera or local files (JPG, PNG)</div>
-            </div>
+            <!-- Search Form -->
+            <form class="search-form" onsubmit="searchMusicBrainz(event)">
+                <input type="text" id="searchArtist" placeholder="Artist (e.g. Fleetwood Mac)" autocomplete="off">
+                <input type="text" id="searchAlbum" placeholder="Album title (optional, e.g. Rumours)" autocomplete="off">
+                <button type="submit" class="btn-primary" id="searchBtn">🔍 Search</button>
+            </form>
 
             <!-- Loading Spinner -->
-            <div class="loading-indicator" id="identifyLoading">
+            <div class="loading-indicator" id="searchLoading">
                 <div class="spinner"></div>
-                <div style="font-weight: 600;" id="loadingText">Analyzing album cover with Claude...</div>
-                <div style="font-size: 0.8rem; color: #64748b; margin-top: 4px;">Identifying artist, release year, and fetching tracklist</div>
+                <div style="font-weight: 600;" id="searchLoadingText">Searching MusicBrainz...</div>
+                <div style="font-size: 0.8rem; color: #64748b; margin-top: 4px;" id="searchLoadingSub">Looking up matching albums</div>
             </div>
+
+            <!-- Search Results -->
+            <div class="search-results-meta" id="searchResultsMeta"></div>
+            <div class="search-grid" id="searchGrid"></div>
 
             <!-- Review Card -->
             <div class="review-box" id="reviewBox">
-                <div class="duplicate-alert" id="duplicateAlert">
-                    ⚠️ <strong>Already in collection!</strong> You already have this record catalogued.
-                </div>
+                <div class="review-header">Review &amp; Edit Before Saving</div>
+                <div class="duplicate-alert" id="duplicateAlert"></div>
 
                 <div class="review-grid">
                     <div>
@@ -489,29 +492,29 @@ header {
                     </div>
                     <div>
                         <div class="form-row">
-                            <label>Artist</label>
+                            <label for="editArtist">Artist</label>
                             <input type="text" id="editArtist">
                         </div>
                         <div class="form-row">
-                            <label>Album Title</label>
+                            <label for="editAlbum">Album Title</label>
                             <input type="text" id="editAlbum">
                         </div>
                         <div class="form-row">
-                            <label>Release Year</label>
+                            <label for="editYear">Release Year</label>
                             <input type="text" id="editYear">
                         </div>
                         <div class="form-row">
-                            <label>Cover Art URL</label>
-                            <input type="text" id="editCoverUrl" oninput="document.getElementById('reviewCover').src = this.value">
+                            <label for="editCoverUrl">Cover Art URL</label>
+                            <input type="text" id="editCoverUrl" oninput="updateReviewCover(this.value)">
                         </div>
                         <div class="form-row">
-                            <label>Tracklist (one per line)</label>
+                            <label for="editTracks">Tracklist (one per line)</label>
                             <textarea id="editTracks"></textarea>
                         </div>
 
                         <div style="display: flex; gap: 10px; margin-top: 18px;">
                             <button class="btn-primary" id="saveAlbumBtn" onclick="saveAlbum()">✅ Add to Collection</button>
-                            <button class="btn-secondary" onclick="resetUpload()">Cancel</button>
+                            <button class="btn-secondary" onclick="resetReview()">Cancel</button>
                         </div>
                     </div>
                 </div>
@@ -520,43 +523,7 @@ header {
         </div>
     </div>
 
-    <!-- ==================== TAB 2: RECOMMENDER ==================== -->
-    <div class="tab-panel" id="tab-recommend">
-        <div class="panel-card">
-            <div class="panel-title">AI Album Recommender</div>
-            <div class="panel-desc">Claude analyzes all records currently in Katie's collection and generates personalised recommendations based on your desired exploratory distance.</div>
-
-            <div class="recommender-controls">
-                <div>
-                    <label style="font-size: 0.85rem; font-weight: 700; color: #475569; display: block; margin-bottom: 8px;">RECOMMENDATION DISTANCE</label>
-                    <div class="vibe-pills">
-                        <button class="vibe-btn" onclick="selectVibe(2, this)">🎯 Very Close (2)</button>
-                        <button class="vibe-btn selected" onclick="selectVibe(5, this)">🙂 Similar (5)</button>
-                        <button class="vibe-btn" onclick="selectVibe(7, this)">😐 Balanced (7)</button>
-                        <button class="vibe-btn" onclick="selectVibe(9, this)">🤪 Adventurous (9)</button>
-                    </div>
-                </div>
-
-                <div>
-                    <button class="btn-primary" id="recBtn" onclick="fetchRecommendations()">
-                        🔮 Get Recommendations
-                    </button>
-                </div>
-            </div>
-
-            <!-- Loading Spinner -->
-            <div class="loading-indicator" id="recLoading">
-                <div class="spinner"></div>
-                <div style="font-weight: 600;">Consulting Claude's music brain...</div>
-                <div style="font-size: 0.8rem; color: #64748b; margin-top: 4px;">Matching taste against your existing vinyl catalog</div>
-            </div>
-
-            <!-- Recommendations Grid -->
-            <div class="rec-grid" id="recGrid"></div>
-        </div>
-    </div>
-
-    <!-- ==================== TAB 3: WISHLIST ==================== -->
+    <!-- ==================== TAB 2: WISHLIST ==================== -->
     <div class="tab-panel" id="tab-wishlist">
         <div class="panel-card">
             <div class="panel-title">Vinyl Wishlist (To Buy)</div>
@@ -581,15 +548,14 @@ header {
 <div class="status-toast" id="toast"></div>
 
 <script>
-let currentDistance = 5;
-let detectedData = null;
+const FALLBACK_COVER = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='500' height='500' viewBox='0 0 500 500'%3E%3Crect width='500' height='500' fill='%23e2e8f0'/%3E%3Ccircle cx='250' cy='250' r='140' fill='%23cbd5e1'/%3E%3Ccircle cx='250' cy='250' r='44' fill='%23f8fafc'/%3E%3Ctext x='250' y='440' text-anchor='middle' font-family='sans-serif' font-size='26' fill='%2364748b'%3ENo Cover%3C/text%3E%3C/svg%3E";
 
 // Switch tab
-function switchTab(tabName) {
-    document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+function switchTab(tabName, btn) {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
     document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
 
-    event.target.classList.add('active');
+    btn.classList.add('active');
     document.getElementById(`tab-${tabName}`).classList.add('active');
 
     if (tabName === 'wishlist') {
@@ -604,108 +570,193 @@ function showToast(msg) {
     setTimeout(() => { t.style.display = 'none'; }, 3500);
 }
 
-// Open File Picker
-function openFilePicker() {
-    // If mobile, offer camera
-    if (/Mobi|Android|iPhone/i.test(navigator.userAgent)) {
-        document.getElementById('cameraInput').click();
-    } else {
-        document.getElementById('fileInput').click();
+function setLoading(visible, text = '', sub = '') {
+    const el = document.getElementById('searchLoading');
+    el.style.display = visible ? 'block' : 'none';
+    if (text) document.getElementById('searchLoadingText').textContent = text;
+    if (sub) document.getElementById('searchLoadingSub').textContent = sub;
+}
+
+function updateReviewCover(url) {
+    const img = document.getElementById('reviewCover');
+    img.onerror = () => { img.onerror = null; img.src = FALLBACK_COVER; };
+    img.src = (url || '').trim() || FALLBACK_COVER;
+}
+
+async function searchMusicBrainz(e) {
+    e.preventDefault();
+    const artist = document.getElementById('searchArtist').value.trim();
+    const album = document.getElementById('searchAlbum').value.trim();
+    const btn = document.getElementById('searchBtn');
+    const grid = document.getElementById('searchGrid');
+    const meta = document.getElementById('searchResultsMeta');
+
+    if (!artist && !album) {
+        alert('Please enter an artist name or album title.');
+        return;
     }
-}
 
-// Client-side image resizing for ultra-fast uploads
-function resizeImage(file, maxDimension = 1024, quality = 0.85) {
-    return new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = function(e) {
-            const img = new Image();
-            img.onload = function() {
-                let width = img.width;
-                let height = img.height;
-                if (width > maxDimension || height > maxDimension) {
-                    if (width > height) {
-                        height = Math.round((height * maxDimension) / width);
-                        width = maxDimension;
-                    } else {
-                        width = Math.round((width * maxDimension) / height);
-                        height = maxDimension;
-                    }
-                }
-                const canvas = document.createElement('canvas');
-                canvas.width = width;
-                canvas.height = height;
-                const ctx = canvas.getContext('2d');
-                ctx.drawImage(img, 0, 0, width, height);
-                resolve(canvas.toDataURL('image/jpeg', quality));
-            };
-            img.onerror = () => resolve(e.target.result); // Fallback to raw if image object fails
-            img.src = e.target.result;
-        };
-        reader.onerror = reject;
-        reader.readAsDataURL(file);
-    });
-}
-
-// Process Uploaded File
-async function handleFile(file) {
-    if (!file) return;
-
-    const loading = document.getElementById('identifyLoading');
-    const loadingText = document.getElementById('loadingText');
-    loading.style.display = 'block';
-    loadingText.textContent = 'Optimizing image for fast upload...';
+    btn.disabled = true;
+    grid.innerHTML = '';
+    meta.style.display = 'none';
     document.getElementById('reviewBox').style.display = 'none';
+    setLoading(true, 'Searching MusicBrainz...', 'Finding deduplicated album releases');
 
     try {
-        const base64Data = await resizeImage(file);
-        loadingText.textContent = 'Analyzing album cover with Claude...';
+        const params = new URLSearchParams();
+        if (artist) params.set('artist', artist);
+        if (album) params.set('album', album);
 
-        const res = await fetch('/api/identify', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ image: base64Data })
-        });
-
+        const res = await fetch(`/api/musicbrainz/search?${params.toString()}`);
         const data = await res.json();
-        loading.style.display = 'none';
+        setLoading(false);
 
-        if (!data.success) {
-            alert(data.message || 'Could not identify album.');
+        if (!res.ok) {
+            alert(data.detail || 'Search failed. Please try again.');
             return;
         }
 
-        detectedData = data;
-
-        // Fill form
-        document.getElementById('editArtist').value = data.artist || '';
-        document.getElementById('editAlbum').value = data.album_title || '';
-        document.getElementById('editYear').value = data.album_year || '';
-        document.getElementById('editCoverUrl').value = data.cover_image_url || '';
-        document.getElementById('reviewCover').src = data.cover_image_url || 'https://via.placeholder.com/240x240?text=No+Cover';
-        document.getElementById('editTracks').value = (data.tracklist || []).join('\n');
-
-        // Duplicate banner
-        const dupAlert = document.getElementById('duplicateAlert');
-        if (data.is_duplicate) {
-            dupAlert.style.display = 'block';
-            dupAlert.innerHTML = `⚠️ <strong>Already in collection!</strong> "${data.artist} - ${data.album_title}" is already in Katie's catalog.`;
-        } else {
-            dupAlert.style.display = 'none';
+        const results = data.results || [];
+        if (results.length === 0) {
+            meta.textContent = 'No matching albums found. Try a shorter query or check spelling.';
+            meta.style.display = 'block';
+            return;
         }
 
-        document.getElementById('reviewBox').style.display = 'block';
+        meta.textContent = `Showing ${results.length} matching release(s). Click an album to load its tracklist.`;
+        meta.style.display = 'block';
 
+        results.forEach(item => {
+            const card = document.createElement('button');
+            card.type = 'button';
+            card.className = 'album-result-card';
+            card.addEventListener('click', () => selectSearchResult(item, card));
+
+            const coverWrap = document.createElement('div');
+            coverWrap.className = 'result-cover-wrap';
+
+            const img = document.createElement('img');
+            img.className = 'result-cover';
+            img.alt = `${item.artist} - ${item.album_title}`;
+            img.loading = 'lazy';
+            img.onerror = () => { img.onerror = null; img.src = FALLBACK_COVER; };
+            img.src = item.cover_url || FALLBACK_COVER;
+            coverWrap.appendChild(img);
+
+            if (item.is_duplicate) {
+                const badge = document.createElement('span');
+                badge.className = 'owned-badge';
+                badge.textContent = 'Already owned';
+                coverWrap.appendChild(badge);
+            }
+
+            const info = document.createElement('div');
+            info.className = 'result-info';
+
+            const artistEl = document.createElement('div');
+            artistEl.className = 'result-artist';
+            artistEl.textContent = item.artist || 'Unknown artist';
+
+            const albumEl = document.createElement('div');
+            albumEl.className = 'result-album';
+            albumEl.textContent = item.album_title || 'Untitled';
+
+            const metaRow = document.createElement('div');
+            metaRow.className = 'result-meta';
+            const yearEl = document.createElement('span');
+            yearEl.textContent = item.album_year || '';
+            const typeEl = document.createElement('span');
+            typeEl.textContent = item.primary_type || '';
+            metaRow.appendChild(yearEl);
+            metaRow.appendChild(typeEl);
+
+            info.appendChild(artistEl);
+            info.appendChild(albumEl);
+            info.appendChild(metaRow);
+
+            card.appendChild(coverWrap);
+            card.appendChild(info);
+            grid.appendChild(card);
+        });
     } catch (err) {
-        loading.style.display = 'none';
-        alert('Error communicating with identification service: ' + err.message);
+        setLoading(false);
+        alert('Error searching MusicBrainz: ' + err.message);
+    } finally {
+        btn.disabled = false;
     }
 }
 
-function resetUpload() {
+function populateReviewForm(fields) {
+    document.getElementById('editArtist').value = fields.artist || '';
+    document.getElementById('editAlbum').value = fields.album_title || '';
+    document.getElementById('editYear').value = fields.album_year || '';
+    document.getElementById('editCoverUrl').value = fields.cover_image_url || '';
+    updateReviewCover(fields.cover_image_url || '');
+    document.getElementById('editTracks').value = (fields.tracklist || []).join('\n');
+
+    const dupAlert = document.getElementById('duplicateAlert');
+    if (fields.is_duplicate) {
+        dupAlert.textContent = `⚠️ Already in collection: "${fields.artist} - ${fields.album_title}" is already catalogued.`;
+        dupAlert.style.display = 'block';
+    } else {
+        dupAlert.style.display = 'none';
+    }
+
+    const reviewBox = document.getElementById('reviewBox');
+    reviewBox.style.display = 'block';
+    reviewBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+async function selectSearchResult(item, cardEl) {
+    document.querySelectorAll('.album-result-card').forEach(c => c.classList.remove('selected'));
+    cardEl.classList.add('selected');
+
+    setLoading(true, 'Loading tracklist & cover art...', `Fetching details for ${item.album_title}`);
     document.getElementById('reviewBox').style.display = 'none';
-    document.getElementById('cameraInput').value = '';
-    document.getElementById('fileInput').value = '';
+
+    try {
+        const res = await fetch(`/api/musicbrainz/release-group/${encodeURIComponent(item.release_group_id)}`);
+        const data = await res.json();
+        setLoading(false);
+
+        if (!res.ok) {
+            showToast(data.detail || 'Could not load tracklist — please edit manually.');
+            populateReviewForm({
+                artist: item.artist,
+                album_title: item.album_title,
+                album_year: item.album_year,
+                cover_image_url: item.cover_url,
+                tracklist: [],
+                is_duplicate: item.is_duplicate,
+            });
+            return;
+        }
+
+        populateReviewForm({
+            artist: item.artist || data.artist,
+            album_title: item.album_title || data.album_title,
+            album_year: item.album_year || data.album_year,
+            cover_image_url: data.cover_image_url || '',
+            tracklist: data.tracklist || [],
+            is_duplicate: Boolean(item.is_duplicate || data.is_duplicate),
+        });
+    } catch (err) {
+        setLoading(false);
+        showToast('Network error loading tracklist — please edit manually.');
+        populateReviewForm({
+            artist: item.artist,
+            album_title: item.album_title,
+            album_year: item.album_year,
+            cover_image_url: item.cover_url,
+            tracklist: [],
+            is_duplicate: item.is_duplicate,
+        });
+    }
+}
+
+function resetReview() {
+    document.getElementById('reviewBox').style.display = 'none';
+    document.querySelectorAll('.album-result-card').forEach(c => c.classList.remove('selected'));
 }
 
 async function saveAlbum(force = false) {
@@ -720,6 +771,13 @@ async function saveAlbum(force = false) {
 
     const artist = document.getElementById('editArtist').value.trim();
     const album = document.getElementById('editAlbum').value.trim();
+
+    if (!artist || !album) {
+        alert('Artist and Album Title are required.');
+        btn.disabled = false;
+        btn.textContent = '✅ Add to Collection';
+        return;
+    }
 
     const payload = {
         artist: artist,
@@ -748,7 +806,14 @@ async function saveAlbum(force = false) {
             }
         } else if (res.ok) {
             showToast('✅ Album added to collection!');
-            resetUpload();
+            const selectedCard = document.querySelector('.album-result-card.selected .result-cover-wrap');
+            if (selectedCard && !selectedCard.querySelector('.owned-badge')) {
+                const badge = document.createElement('span');
+                badge.className = 'owned-badge';
+                badge.textContent = 'Already owned';
+                selectedCard.appendChild(badge);
+            }
+            resetReview();
         } else {
             alert(data.detail || data.message || 'Failed to save album');
         }
@@ -781,89 +846,6 @@ async function handleDeduplicate() {
     }
 }
 
-// Recommender
-function selectVibe(distance, btn) {
-    currentDistance = distance;
-    document.querySelectorAll('.vibe-btn').forEach(b => b.classList.remove('selected'));
-    btn.classList.add('selected');
-}
-
-async function fetchRecommendations() {
-    const btn = document.getElementById('recBtn');
-    const loading = document.getElementById('recLoading');
-    const grid = document.getElementById('recGrid');
-
-    btn.disabled = true;
-    loading.style.display = 'block';
-    grid.innerHTML = '';
-
-    try {
-        const res = await fetch('/api/recommend', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ taste_distance: currentDistance, n_suggestions: 5 })
-        });
-
-        const data = await res.json();
-        loading.style.display = 'none';
-        btn.disabled = false;
-
-        if (data.success && data.albums) {
-            data.albums.forEach(album => {
-                const card = document.createElement('div');
-                card.className = 'rec-card';
-                card.innerHTML = `
-                    <img class="rec-cover" src="${album.cover_url || 'https://via.placeholder.com/200x200?text=Vinyl'}" alt="${album.album}">
-                    <div class="rec-info">
-                        <div>
-                            <div class="rec-artist">${album.artist}</div>
-                            <div class="rec-album">${album.album}</div>
-                        </div>
-                        <button class="btn-wishlist" onclick="addRecToWishlist('${escapeHtml(album.artist)}', '${escapeHtml(album.album)}', this)">
-                            + Wishlist
-                        </button>
-                    </div>
-                `;
-                grid.appendChild(card);
-            });
-        } else {
-            alert(data.message || 'Failed to get recommendations');
-        }
-    } catch (e) {
-        loading.style.display = 'none';
-        btn.disabled = false;
-        alert('Error getting recommendations: ' + e.message);
-    }
-}
-
-function escapeHtml(str) {
-    return (str || '').replace(/'/g, "\\'").replace(/"/g, '&quot;');
-}
-
-async function addRecToWishlist(artist, album, btn) {
-    btn.disabled = true;
-    btn.textContent = 'Adding...';
-
-    try {
-        const res = await fetch('/api/to-buy', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ artist: artist, album_title: album })
-        });
-
-        const data = await res.json();
-        if (data.success) {
-            btn.textContent = '✓ On Wishlist';
-            showToast(`Added ${album} to wishlist`);
-        } else {
-            btn.textContent = 'Already on Wishlist';
-        }
-    } catch (e) {
-        btn.textContent = '+ Wishlist';
-        btn.disabled = false;
-    }
-}
-
 // Wishlist
 async function loadWishlist() {
     const container = document.getElementById('wishlistContainer');
@@ -872,7 +854,7 @@ async function loadWishlist() {
         const data = await res.json();
 
         if (!data.items || data.items.length === 0) {
-            container.innerHTML = '<div style="color: #64748b; font-size: 0.9rem;">Your wishlist is empty! Use the Recommender to find new records.</div>';
+            container.innerHTML = '<div style="color: #64748b; font-size: 0.9rem;">Your wishlist is empty! Add albums above to keep track of what to buy next.</div>';
             return;
         }
 
@@ -880,15 +862,27 @@ async function loadWishlist() {
         data.items.forEach(item => {
             const div = document.createElement('div');
             div.className = 'wishlist-item';
-            div.innerHTML = `
-                <div>
-                    <div class="item-artist">${item.artist}</div>
-                    <div class="item-album">${item.album_title} ${item.album_year ? '(' + item.album_year + ')' : ''}</div>
-                </div>
-                <div class="item-actions">
-                    <button class="btn-sm-danger" onclick="deleteWishlistItem(${item.id})">Remove</button>
-                </div>
-            `;
+
+            const info = document.createElement('div');
+            const artistEl = document.createElement('div');
+            artistEl.className = 'item-artist';
+            artistEl.textContent = item.artist;
+            const albumEl = document.createElement('div');
+            albumEl.className = 'item-album';
+            albumEl.textContent = item.album_year ? `${item.album_title} (${item.album_year})` : item.album_title;
+            info.appendChild(artistEl);
+            info.appendChild(albumEl);
+
+            const actions = document.createElement('div');
+            actions.className = 'item-actions';
+            const removeBtn = document.createElement('button');
+            removeBtn.className = 'btn-sm-danger';
+            removeBtn.textContent = 'Remove';
+            removeBtn.addEventListener('click', () => deleteWishlistItem(item.id));
+            actions.appendChild(removeBtn);
+
+            div.appendChild(info);
+            div.appendChild(actions);
             container.appendChild(div);
         });
     } catch (e) {

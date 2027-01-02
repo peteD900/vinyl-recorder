@@ -8,11 +8,6 @@ services:
     networks:
       - default
       - jellyfin_default
-    
-  vinyl-bot:
-    networks:
-      - default
-      - jellyfin_default
 
 networks:
   jellyfin_default:

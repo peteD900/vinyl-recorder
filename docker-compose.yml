@@ -20,21 +20,6 @@ services:
       - default
       - jellyfin_default
 
-  vinyl-bot:
-    build: .
-    container_name: vinyl-bot
-    restart: unless-stopped
-    env_file:
-      - .env
-    volumes:
-      - ./data:/app/data
-    command: python -m vinyl_recorder.telegram_bot
-    depends_on:
-      - vinyl-web
-    networks:
-      - default
-      - jellyfin_default
-
 networks:
   default:
   jellyfin_default:
